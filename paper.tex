@@ -1,0 +1,217 @@
+\documentclass[11pt]{article}
+
+%%% Own packages and commands:
+\usepackage{fullpage}
+\usepackage{amsthm}
+\usepackage{amsmath, amssymb, graphicx, url}
+\usepackage{color}
+\usepackage{todonotes}
+\usepackage{dsfont}
+
+\usepackage{algorithm, algpseudocode} 
+\usepackage{authblk}
+\usepackage{hyperref}
+\usepackage{mathtools}
+\usepackage{changes}
+\usepackage{ifthen}
+\usepackage[normalem]{ulem}
+\usepackage{xr}
+
+\externaldocument{mmas_supplementary}
+
+%\usepackage[comma]{natbib}
+%\bibliographystyle{plainnat}
+
+% AMS citation style as required by FOCM
+%\usepackage[style=ams,backend=biber]{biblatex}
+%\usepackage{biblatex-ams}
+%\addbibresource{bibliography.bib}
+
+% Nummerierung nur für referenzierte Formeln
+\mathtoolsset{showonlyrefs=true}
+
+\definecolor{refcol}{rgb}{0.1,0,0.7}
+\hypersetup{colorlinks}
+\hypersetup{linkcolor=refcol, citecolor=refcol}
+
+
+
+%\usepackage[round]{natbib}
+%\bibliographystyle{plainnat}
+
+
+\newcommand{\norm}[2][]{\| #2 \|_{#1}}
+\newcommand{\normc}[2][]{\left\| #2 \right\|_{#1}}
+
+% theorem commands
+\newcommand{\secref}[1]{\S\ref{#1}}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{acknowledgement}[theorem]{Acknowledgment}
+\newtheorem{axiom}[theorem]{Axiom} 
+\newtheorem{case}[theorem]{Case}
+\newtheorem{claim}[theorem]{Claim}
+\newtheorem{conclusion}[theorem]{Conclusion}
+\newtheorem{condition}[theorem]{Condition}
+\newtheorem{conjecture}[theorem]{Conjecture}
+\newtheorem{construction}[theorem]{Construction}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{criterion}[theorem]{Criterion}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{example}[theorem]{Example}
+\newtheorem{exercise}[theorem]{Exercise}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{notation}[theorem]{Notation}
+\newtheorem{problem}[theorem]{Problem}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{remark}[theorem]{Remark}
+\newtheorem{solution}[theorem]{Solution}
+\newtheorem{summary}[theorem]{Summary}
+\newtheorem{assumption}[theorem]{Assumption}
+\newtheorem{ex}[theorem]{Example}
+
+
+% cbs-specific abbreviations
+\newcommand{\E}[1]{\mathbb{E}[#1]}
+\newcommand{\Ec}[1]{\mathbb{E}\left[#1\right]}
+\renewcommand{\P}[1]{\mathbb{P}(#1)}
+\newcommand{\Pc}[1]{\mathbb{P}\left(#1\right)}
+\newcommand{\bbE}{\mathbb{E}}
+
+\newcommand{\Wj}{W^{j}}
+% \newcommand{\tj}{\theta^{j}}
+\newcommand{\tjj}{\theta^{j,J}}
+\newcommand{\C}[1]{\mathcal{C}_{\beta}(#1)}
+\newcommand{\M}[1]{\mathcal{M}_{\beta}(#1)}
+
+\newcommand{\Rh}{\rho_t^J}
+
+\newcommand{\tm}{\overline{\theta}}
+
+\newcommand{\ofb}{\omega^f_\beta}
+\newcommand{\ofbj}{\omega_j}
+
+\newcommand{\Li}{\lambda^{-1}}
+
+\renewcommand{\i}[2]{\left\langle #1, #2 \right\rangle}
+
+\newcommand{\supi}[1]{\underset{#1}{\sup}}
+\newcommand{\sumj}{\frac{1}{J}\underset{j=1}{\overset{J}{\sum}}}
+\newcommand{\sumi}[2]{\underset{#1}{\overset{#2}{\sum}}}
+
+\newcommand{\mt}[1]{|#1|^2}
+\newcommand{\mtp}[1]{|#1|^{2p}}
+\newcommand{\mf}[1]{|#1|^4}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\PM}{\mathcal{P}}
+\newcommand{\via}[2]{\overset{\text{#1}}{#2}}
+\newcommand{\Tr}[1]{\text{Tr}(#1)}
+\newcommand{\Pas}{\mathbb{\Tilde P}\text{-a.s.}}
+\newcommand{\Pasconv}[1]{\underset{#1\to\infty}{\overset{\Pas}{\to}}}
+
+\newcommand{\tp}[1]{#1^\mathsf{T}}
+\newcommand{\F}[1]{\mathbb{F}_{\varphi,t}(#1)}
+
+\renewcommand{\L}[1]{L^{#1}}
+\newcommand{\Lconv}[1]{\overset{\L{#1}}{\to}}
+\newcommand{\Hclass}{\mathcal{H}}
+\newcommand{\independent}{\protect\mathpalette{\protect\independenT}{\perp}}
+\def\independenT#1#2{\mathrel{\rlap{$#1#2$}\mkern2mu{#1#2}}}
+\providecommand{\keywords}[1]
+{
+  \small	
+  \textbf{\textit{Keywords---}} #1
+}
+
+
+%\DeclareMathOperator{\Tr}{Tr} % defined above as \Tr{}
+\DeclareMathOperator{\diag}{diag}
+\DeclareMathOperator{\LV}{\mathcal LV}
+
+
+%\definecolor{mk}{rgb}{0,0,1}
+\definecolor{mk}{rgb}{1.0,0.55,0}
+
+% provide three commenting commands for each author
+\newcommand{\mk}[1]{{\color{mk}{#1}}}
+\newcommand{\mks}[1]{{\sout{\color{mk}{#1}}}}
+\newcommand{\mktd}[2][]{\todo[inline,color=mk!40,#1]{#2}}
+\newcommand{\mktdd}[2][]{\todo[color=mk!40,#1]{#2}}
+\newcommand{\mkchecked}{\mk{\checkmark}}
+
+%\definecolor{sw}{rgb}{0.8,0.53,0.0}
+\definecolor{lb}{rgb}{0.0,0.0,1.0}
+
+% provide three commenting commands for each author
+\newcommand{\lb}[1]{{\color{lb}{#1}}}
+\newcommand{\lbs}[1]{{\sout{\color{lb}{#1}}}}
+\newcommand{\lbtd}[2][]{\todo[inline,color=lb!40,#1]{#2}}
+\newcommand{\lbtdd}[2][]{\todo[color=lb!40,#1]{#2}}
+\newcommand{\lbchecked}{\lb{\checkmark}}
+
+
+%\definecolor{rev}{rgb}{0.8,0.2,0.8}
+\definecolor{rev}{rgb}{0,0,0}
+\newcommand{\revise}[1]{{\color{rev}{#1}}}
+
+
+
+\title{The Helmholtz Perspective - A Thermodynamical Model of the Transformer Architecture}
+\author[1]{Marvin Koß}
+\author[2]{Lukas Bongartz}
+\date{\today}
+
+\affil[1]{\normalsize
+  Universit\"at Heidelberg, D-69120 Heidelberg, Germany\\
+ \texttt{koss@cl.uni-heidelberg.de}\footnote{Corresponding author} 
+}
+\affil[2]{\normalsize
+  Universit\"at Dresden, Mathematisches Institut, D-69420 Dresden, Germany\\
+\texttt{lukas.bongartz@aol.online}
+}
+
+
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Recent work \cite{sinkformers,perspective} has investigated the Transformer from the perspective of Neural Ordinary Differential Equations (NODEs), for example showing that a simplified and idealised substitute of the transformer evolves tokens according to a Wasserstein Gradient Flow (WGF) on the heat equation \cite[Thm. 1]{sinkformers}. We aim to close the gap between this simplified model and real transformers and in doing so show that Transformers are in a precise sense well modelled as following a WGF on Helmholtz Free Energy (HFE). We aim to identify the potential and diffusion terms appearing in this equation within the weights of a trained language model - importantly, in a time-dependent manner - and subsequently verify the predictions given by our theoretical model empirically, specifically focusing on the quality of the prediction for the evolution of token entropy across layers. The goal is an empirically validated theoretical model of the transformer architecture that enables access to rigorous mathematical fields such as optimal transport, thermodynamics, Markov diffusion operators and stochastic differential equation (SDE) theory, among others. Though gaining this access to new rigorous mathematical perspectives on transformers is the main goal of this work, other immediate applications potentially range from interpretability and steerability to architecture improvements and gaining a thermodynamical perspective on how transformers model causality.
+\end{abstract}
+
+\keywords{Large Language Models, Thermodynamics, Helmholtz Free Energy, Fokker-Planck Equation, Neural ODE, Mean-Field Limit}\\
+\textit{\textbf{Mathematics Subject Classification (2020)}:} Id1, Id2, Id3, Id4, Id5
+
+\section*{Acknowledgements}
+The authors received no specific funding for this work. They declare no conflicts of interest. No data was generated or analyzed in this work. Ethics approval was not required for this research as it involves purely mathematical proofs with no human participants, animal subjects, or experimental data.
+
+
+\section*{Style Guide}
+
+Paar Makros falls man was in eigener Farbe markieren will:
+
+\mk{Dieser Text kommt von Marv}. \lb{Dieser Text kommt von Lukas}. \mks{Dieser Satz war falsch}. \mktd{Das sollte ich nochmal genauer nachschauen.} \lbtdd{Das solltest du nochmal nachschauen.} Diese Aussage hab ich geprüft. \mkchecked
+
+
+
+
+\section{Introduction}
+
+\section{Related Work}
+
+\section{Methods}
+
+\section{Results}
+
+
+
+
+\bibliographystyle{plain}
+\bibliography{bibliography.bib}
+
+\appendix
+
+
+
+
+\end{document}

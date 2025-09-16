@@ -1,0 +1,284 @@
+\documentclass[11pt]{article}
+
+\usepackage[a4paper,margin=2.5cm]{geometry}
+\usepackage{biblatex}
+\usepackage{booktabs,hyperref,amsmath,amssymb}
+
+\usepackage{colortbl}
+%\usepackage{xcolor}
+\usepackage[dvipsnames]{xcolor}
+\usepackage{todonotes}
+\usepackage[linesnumbered,ruled,vlined]{algorithm2e}
+
+
+\newcommand{\todos}[1] {\textcolor{red}{\bf TODO: #1}}
+
+
+% provide three commenting commands for each author
+
+\definecolor{mk}{rgb}{0,0,1}
+\newcommand{\mk}[1]{{\color{mk}{#1}}}
+\newcommand{\mks}[1]{{\sout{\color{mk}{#1}}}}
+\newcommand{\mktd}[2][]{\todo[inline,color=mk!40,#1]{#2}}
+\newcommand{\mkchecked}{\mk{\checkmark}}
+
+
+\addbibresource{bibliography.bib}
+
+\hypersetup{colorlinks=true,linkcolor=blue,urlcolor=blue}
+
+\title{The Helmholtz Perspective - A Thermodynamical Model of the Transformer Architecture}
+
+\author{Marvin Koß\\Heidelberg University}
+
+\date{\today}
+\begin{document}
+\maketitle
+
+%--------------------------------------------------
+
+\section*{Abstract}
+
+Recent work \cite{sinkformers,perspective} has investigated the Transformer from the perspective of Neural Ordinary Differential Equations (NODEs), for example showing that a simplified and idealised substitute of the transformer evolves tokens according to a Wasserstein Gradient Flow (WGF) on the heat equation \cite[Thm. 1]{sinkformers}. We aim to close the gap between this simplified model and real transformers and in doing so show that Transformers are in a precise sense well modelled as following a WGF on Helmholtz Free Energy (HFE). We aim to identify the potential and diffusion terms appearing in this equation within the weights of a trained language model - importantly, in a time-dependent manner - and subsequently verify the predictions given by our theoretical model empirically, specifically focusing on the quality of the prediction for the evolution of token entropy across layers. The goal is an empirically validated theoretical model of the transformer architecture that enables access to rigorous mathematical fields such as optimal transport, thermodynamics, Markov diffusion operators and stochastic differential equation (SDE) theory, among others. Though gaining this access to new rigorous mathematical perspectives on transformers is the main goal of this work, other immediate applications potentially range from interpretability and steerability to architecture improvements and gaining a thermodynamical perspective on how transformers model causality.
+
+
+\section{Introduction}
+
+TODO
+
+NOTE say a bit on game theoretical vision
+
+\section{Sinkformers}
+
+Sinkformers \cite{sinkformers} make transformers accessible to a continuous optimal transport approach by treating them as a NODE and making attention doubly stochastic. Transformers can be seen as a NODE \cite{node} since it contains \textbf{residual connections}, with layers updating what is called the \textbf{residual stream} $x_l\in\mathbb R^{n\times d}$, where $l\in[[L]]$ indexes model depth in \textbf{discrete time}, with updates taking the form
+\begin{equation}
+    x_{l+1} &= x_l + f_l(x_l),
+\end{equation}
+which corresponds to an \textbf{explicit Euler} discretisation of an ordinary differential equation (ODE), such that one can interpret layers $f_l$ as an evolving \textbf{velocity field} continuously steering the tokens via
+\begin{equation}
+ \label{eq:ode}
+    \partial_t x_t &= f_t(x_t),
+\end{equation}
+where one reparameterises depth with a \textbf{continuous time} index $t\in[0,T]$. Equivalently, the tokens now satisfy a \textbf{continuity equation} given by the particular velocity field,
+\begin{equation}
+\label{eq:ce}
+    \partial_t \rho_t + \nabla\cdot(\rho_tf_t) &= 0,
+\end{equation}
+where $\rho_t$ represents the distribution of tokens in latent space.
+\\
+The authors ignore time dependence of weights, the multilayer perceptrons (MLPs), impose the symmetry assumption  $W_K^\top W_Q=W_Q^\top W_K=-W_V$, and further require the weight matrices to be doubly stochastic, thereby obtaining a token flow that is only governed by a fixed velocity field derived from the attention interaction. The requirement of double-stochasticity of the attention matrix is enforced by running \textbf{Sinkhorn's Algorithm} on it, and, as the authors show, this constraint corresponds well empirically with trained Transformers in various domains \cite[Fig. 2]{sinkformers}. \\
+One particularly interesting velocity field $f=f_t$ in Eqns. \ref{eq:ode} and \ref{eq:ce} derived by the authors \cite[Thm. 1]{sinkformers} using the above simplifications, the mean field assumption $n\to\infty$ and a certain further limit, is $f=-\frac{\nabla\rho}{\rho}$, leading to the \textbf{heat equation}
+\begin{equation}
+    \label{eq:heat}
+    \partial_t\rho_t &= \Delta\rho_t.
+\end{equation}
+
+
+
+\section{The Helmholtz Perspective}
+
+Our aim is to construct a model that leads to a WGF not on the heat equation, but on HFE, with identifiable potential and diffusion terms. The new model is required to be theoretically rigorous and empirically close in a certain (?) sense to ordinary transformers. 
+
+We aim to close the gap by 
+\begin{enumerate}
+    \item incorporating the MLPs,
+    \item removing symmetry assumptions on $W_Q,W_K,W_V$, 
+    \item letting the velocity field(s) be time dependent, that is letting parameters change from layer to layer,
+    \item possibly treating the effect of the causal mask using $G$-causal Wasserstein distance \cite{causalot},
+    \item possibly modelling $\rho_t$ as an element of $\mathcal P(S^{d-1})$ instead of $\mathcal P(\mathbb R^d)$, by modelling layer normalisations as projections onto the hypersphere.
+\end{enumerate}
+Regarding the last point: As, for example, \cite{perspective} argue, the layernorms constrain $\rho_t$ to evolve on a learned ellipsoid which is typically close to the hypersphere. We investigate which Manifold is better for our analysis, $M=\mathbb R^d$ or $M=S^{d-1}$, the latter leading to a differential geometry lens which more closely resembles the actual geometry at play, but also much more involved computations - for example, the diffusion is enforced by the \textbf{Laplace-Beltrami Operator} in this case. \cite{ngpt} notably provides empirical evidence that evolving exclusively on the hypersphere leads to drastic performance increases. \\
+
+We start out with the following discrete time \textbf{hybrid ODE} framework:
+\begin{align} \label{eq:discretetime}
+    \Tilde{h_l} &= h_l + \epsilon_A F^A_l(h_l) \\
+    \hat{h_l} &= \mathcal N(\Tilde{h_l}) \\
+    \Tilde{h_l}' &= \hat{h_l} + \epsilon_M F^M_l(\hat{h_l}) \\
+    h_{l+1} &= \mathcal N(\Tilde{h_l}').
+    \label{eq:disctimelast}
+\end{align}
+Here, $F^A_l$ and $F^M_l$ describe the action of the attention and the MLP in one Transformer block, respectively, and are defined for $i\in[[n]]$ as follows:
+\begin{align}
+    F^M_l(x_i) &:= W^O_l\sigma(W^I_lx_i) \\
+    F^A_l(x_i) &:= \sum_{j=1}^nK^\infty_{i,j}W_Vx_j,
+\end{align}
+where $K^\infty$ is constructed as in \cite{sinkformers}. 
+Note that we do not model the residual around this Transformer Block, and do not yet account for multihead attention, either.\\
+
+The main effort of our first paper consists in rigorously getting from this discrete time scheme, in the continous time limit, to an SDE of the form
+
+\begin{equation}
+    \label{eq:smoluchowski}
+    dx_t = -\nabla_MU_t(x_t)dt + \sqrt{2\nu_t}PdW_t,
+\end{equation}
+where $P$ projects onto the sphere, $U_t:M\to\mathbb R$ is called \textbf{potential}, and $\nu_t$ is the \textbf{diffusion coefficient}.
+If one applies Itô's Formula to Eq. \ref{eq:smoluchowski}, one gets the following \textbf{Fokker-Planck Equation (FPE)} in the \textbf{Mean-Field Limit}:
+\begin{equation}
+    \label{eq:fpe}
+    \partial_t\rho_t  = \nabla_M\cdot(\rho_t\nabla_MU_t) + \nu_t\Delta_M\rho_t.
+\end{equation}
+This FPE is the steepest descent in ($\mathcal P_2(M),W_2)$ - that is, the WGF - on the following functional $\mathcal F:\mathcal P_2(M)\to\mathbb R$:
+\begin{align}
+    \label{eq:hfe}
+    \mathcal F[\rho_t] &:= \int_MU_t\rho_t + \nu_t \mathcal H[\rho_t]; \\
+    \mathcal H[\rho_t] &:= -\int_M\log\rho_t d\rho_t,
+\end{align}
+the first functional being the \textbf{Helmholtz Free Energy (HFE)} and the second being the \textbf{Shannon entropy} of $\rho_t$.\\
+Before we sketch our path from Equations \ref{eq:discretetime}-\ref{eq:disctimelast} to Eq. \ref{eq:smoluchowski}, we further motivate this goal; see also Sec. \ref{sec:furtherinvest}. \\
+The HFE is central not just in thermodynamics, but particularly optimal transport \cite{villani}, with Eq. \ref{eq:fpe} being the limit of the \textbf{Jordan-Kinderlehrer-Otto (JKO) Scheme} for discretisation of arbitrary measure flows \cite{jko}.
+This makes very general optimal transport analyses applicable to the transformer. In particular, these equations are well-studied in the differential geometric setting also, with for example \textbf{Bakry-Emery} Theory \cite{bakryemery} providing sufficient conditions for contractivity based on the magnitude of $\nu_t, \|U_t\|$ and $Ric\;M$.
+
+\subsection{From discrete time evolution to SDE}
+
+\subsubsection{Identifying the Potential $U_t$}
+\label{sec:potential}
+
+Using \textbf{Helmholtz Decomposition}, we may write a velocity field as 
+\begin{equation}
+ f_t(x) &= -\nabla U_t(x)+R_t(x), \\
+ \nabla\cdot R_t(x) &= 0,
+\end{equation}
+with $U_t\in C^2(M,\mathbb R)$. It is straightforward to see that the \textbf{solenoidal} component $R_t$ does not affect the entropy (cf. Eq. \ref{eq:entropychange}), and thus we may isolate and ignore it. \\
+We split the potential into parts resulting from the attention and MLP, respectively, as
+\begin{align}
+    U_t &= U^{ATTN}_t + U^{MLP}_t.
+\end{align}
+
+For the MLP part, we may make the assumption that the rows of $W^I_t$ are nearly orthogonal (this can be seen through \textbf{compressed sensing} arguments and contributes to the phenomenon known as \textbf{superposition} in the interpretability literature (TODO explain/argue !!). Therefore, the \textbf{symmetric product}
+\begin{align}
+    \label{eq:sp}
+    S_t &:= \frac12\big(W^O_tW^I_t+(W^O_tW^I_t)^\top\big)
+\end{align}
+should capture most of the \textbf{Frobenius Energy} of $W^OW^I$. This motivates the choice
+\begin{align}
+    \label{eq:utmlp}
+    U^{MLP}_t(x) &:= \sum_{j=1}^n\frac12 a_{t,j}(\max\{0,v_{t,j}\cdot x_j\}^2),
+\end{align}
+where $v_{t,j}$ are the rows of $W^I$ TODO
+
+
+
+
+
+\subsubsection{Identifying the Diffusion $\nu_t$}
+\label{sec:diffusion}
+We estimate the covariance $\Sigma_t$ of $F^A_t$ (TODO explain/derive/intuit!) using a central limit theorem to be
+\begin{equation}
+    \label{eq:cov}
+    \Sigma_t &= \frac12 W_VW_V^\top \times \mathbb E_{i\sim\rho_t}[\mathbb Var_{j\sim K^1_{i,\ldots}}(h_j-h_i)]
+\end{equation}
+
+
+
+\subsection{Potential Further Investigations}
+\label{sec:furtherinvest}
+
+The most central quantity to track to evaluate the fit between the theoretical model and an empirical transformer is $\mathcal H[\rho_t]$. We estimate the empirical entropy using either the Kozachenko-Leonenko nearest-neighbor based entropy estimator, or the framework of \cite{entropylens}. The theoretical entropy, meanwhile, is tracked via its time derivative, which is
+\begin{align}\label{eq:entropychange}
+    \partial_t \mathcal H[\rho_t] &=-\int_M\|\nabla_MU_t\|^2d\rho_t-\nu_t\mathcal I[\rho_t],\\
+    \text{where\;}\mathcal I[\rho_t] &:=\int_M\|\nabla_M\log\rho_t\|^2d\rho_t\\
+\end{align}
+is the \textbf{Fisher Information} of $\rho_t$.\\
+Curvature Maps \\
+Hopf Bifurcations \\
+
+
+
+
+
+
+\section{Practical Implementation}
+
+%\mktd{Implementation of Causal masking in Sinkhorn with STE}
+
+We will use the python modules \texttt{pytorch}, \texttt{torchdiffeq}, \texttt{POT} and possibly \texttt{pyro}.
+For the masked sinkhorn attention we simply apply the mask $A^l$ between every row- and column-normalisation. The mask is learned and propagated through using the straight-through estimator.
+
+%--------------------------------------------------
+
+
+%--------------------------------------------------
+
+\section{Expected Outcomes and Impact}
+
+The following are our scientific objectives:
+
+TODO
+%\begin{center}
+%\small
+    %\begin{tabular}{lcc}
+    %\toprule 
+    %\# & Objective & Deliverable \\
+    %O1    &  Derive masked Sinkhorn $\to$ causal heat-flow PDE   & Formal Proof  \\
+    %O2 & Show Lipschitz continuity of key causal estimands    & Theorem with constants, extending \cite{causalot} \\
+    %O3 & Alternate graph heat steps and abstraction jumps & \texttt{pytorch} implementation + stability lemma \\
+    %O4 &  $N$-player SDE game, prove monot. cost $\to$ unique equil. & ex. and uniq. according to \cite{mfg} \\
+%    O5 & Simulate small-$N$ sandbox & public code + convergence plots
+%    \end{tabular}
+%\end{center}
+
+We expect the following impacts:
+
+\begin{enumerate}
+    \item 
+    \item 
+    \item
+\end{enumerate}
+%--------------------------------------------------
+\section{Timeline}
+
+This is the planned timeline for completing our objectives:
+
+TODO
+%\begin{center}
+%\begin{tabular}{lc}
+%\toprule
+%Quarter  & Work-Package \\
+% Q3 2025 & WP1 - Formal PDE proof, implement MaskedSinkhorn, synthetic DAG recovery \\
+% Q4 2025 & WP2 - Hybrid ODE/MLP module, STE-learned masks; run ablations \\
+% Q1 2026 & WP3 - Game-theoretic layer, prove equilibrium theorem; small-$N$ sandbox\\
+% Q2 2026 & WP4 - Scale-up pre-training; publish Causeformer + DMFG library \\
+% Q3 2026 & WP5 - Policy white-paper + live demo; outreach to EU, PRC, OpenAI, UN
+%\end{tabular}
+%\end{center}
+
+%--------------------------------------------------
+%\section{Budget Justification (EUR)}
+%\begin{tabular}{lrr}
+%\toprule Item & Cost & Notes \\ \midrule
+%\textbf{Salary (PI, 10 mo × 1 500 €)} & 15 000 & 0.5 FTE research assistant \\
+%GPU compute (A100, 2k h) & 5 000 & SAE + probe runs \\
+%Mechanical Turk (6 k ratings) & 1 200 & causal coherence eval \\
+%Travel (CIMC kick‑off, NeurIPS 2025) & 2 200 & economy flights + hostel \\
+%Storage + software & 300 & S3, GitHub LFS \\ \midrule
+%\textbf{Total} & \textbf{23 700} & requested grant \\ \bottomrule
+% \end{tabular}
+
+%--------------------------------------------------
+\section{Project Members}
+
+%The list of project members consists of ``Collaborators'', who regularly participate in project meetings and work on at least relevant parts of the research agenda in some capacity, and ``Contacts'', who agree to act as external consultants for specific questions in their field of expertise, but lack the time to regularly participate.\\ 
+
+
+\textbf{Principal Investigator}: Marvin Ko\ss, B.Sc., Universität Heidelberg.\\ Email \texttt{\href{mailto:koss@cl.uni-heidelberg.de}{\underline{koss@cl.uni-heidelberg.de}}}, Website: \href{https://marvosyntactical.github.io}{\underline{marvosyntactical.github.io}} \\
+\textbf{External Colleborator}: Prof. Dr. Simon Weissmann, WIM, Universität Mannheim. \\
+Email \texttt{\href{mailto:simon.weissmann@uni-mannheim.de}{\underline{simon.weissmann@uni-mannheim.de}}}, Website: \href{https://www.wim.uni-mannheim.de/doering/team/prof-dr-simon-weissmann/}{\underline{www.wim.uni-mannheim.de}} \\
+Expertise: (Stochastic) Optimisation, Bayesian Inverse Problems, (Bayesian) Inverse Problems, Machine Learning \\
+\textbf{External Collaborator}: Prof. Dr. Jakob Zech, IWR, Universität Heidelberg. \\
+Email \texttt{\href{mailto:jakob.zech@uni-heidelberg.de}{\underline{jakob.zech@uni-heidelberg.de}}}, Website: \href{https://jakobzech.com/}{\underline{jakobzech.com}} \\
+Expertise: Neural Network Theory, Bayesian Inverse Problems, Differential Equations, Numerics \\
+
+
+%\textbf{Advisor}: Prof.~Dr.~<Mathe‑Prof‑Name> (Probability Theory).\\
+%\textbf{External mentor}: Dr.~Jane Doe (CausalNLP Lab, MIT).
+
+%--------------------------------------------------
+
+
+
+
+%\bibliography{peace.bib}
+\printbibliography
+
+
+\end{document}
