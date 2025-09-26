@@ -71,9 +71,9 @@
 \newtheorem{ex}[theorem]{Example}
 
 
-% cbs-specific abbreviations
+% math abbreviations
 \newcommand{\E}[1]{\mathbb{E}[#1]}
-\newcommand{\Ec}[1]{\mathbb{E}\left[#1\right]}
+\newcommand{\Eb}[1]{\mathbb{E}\left[#1\right]}
 \renewcommand{\P}[1]{\mathbb{P}(#1)}
 \newcommand{\Pc}[1]{\mathbb{P}\left(#1\right)}
 \newcommand{\bbE}{\mathbb{E}}
@@ -139,6 +139,11 @@
 \newcommand{\mktdd}[2][]{\todo[color=mk!40,#1]{#2}}
 \newcommand{\mkchecked}{\mk{\checkmark}}
 
+\definecolor{prelim}{rgb}{0.0,0.55,0.3}
+
+% provide three commenting commands for each author
+\newcommand{\preliminary}[1]{{\color{prelim}{#1}}}
+
 %\definecolor{sw}{rgb}{0.8,0.53,0.0}
 \definecolor{lb}{rgb}{0.0,0.0,1.0}
 
@@ -176,21 +181,332 @@
 \maketitle
 
 \begin{abstract}
-Recent work \cite{sinkformers,perspective} has investigated the Transformer from the perspective of Neural Ordinary Differential Equations (NODEs), for example showing that a simplified and idealised substitute of the transformer evolves tokens according to a Wasserstein Gradient Flow (WGF) on the heat equation \cite[Thm. 1]{sinkformers}. We aim to close the gap between this simplified model and real transformers and in doing so show that Transformers are in a precise sense well modelled as following a WGF on Helmholtz Free Energy (HFE). We aim to identify the potential and diffusion terms appearing in this equation within the weights of a trained language model - importantly, in a time-dependent manner - and subsequently verify the predictions given by our theoretical model empirically, specifically focusing on the quality of the prediction for the evolution of token entropy across layers. The goal is an empirically validated theoretical model of the transformer architecture that enables access to rigorous mathematical fields such as optimal transport, thermodynamics, Markov diffusion operators and stochastic differential equation (SDE) theory, among others. Though gaining this access to new rigorous mathematical perspectives on transformers is the main goal of this work, other immediate applications potentially range from interpretability and steerability to architecture improvements and gaining a thermodynamical perspective on how transformers model causality.
+Recent work \cite{sinkformers,perspective} has investigated the Transformer from the perspective of Neural Ordinary Differential Equations (NODEs), for example showing that a simplified and idealised substitute of the transformer evolves tokens according to the heat equation \cite[Thm. 1]{sinkformers}. We aim to close the gap between this simplified model and real transformers and in doing so show that Transformers are in a precise sense well modelled as following a Wasserstein Gradient Flow (WGF) on Helmholtz Free Energy (HFE). We aim to identify the potential and diffusion terms appearing in this equation within the weights of a trained language model - importantly, in a time-dependent manner - and subsequently verify the predictions given by our theoretical model empirically, specifically focusing on the quality of the prediction for the evolution of token entropy across layers. The goal is an empirically validated theoretical model of the transformer architecture that enables access to mature mathematical fields such as optimal transport, thermodynamics, Markov diffusion operators and stochastic differential equation (SDE) theory. Though gaining this access to new rigorous mathematical perspectives on transformers is the main goal of this work, other immediate applications potentially range from interpretability and steerability to architecture improvements and gaining a thermodynamical perspective on how transformers model causality. Our code is available online at \href{https://github.com/marvosyntactical/helmholtz_transformer}{https://github.com/marvosyntactical/helmholtz\_transformer}
 \end{abstract}
 
 \keywords{Large Language Models, Thermodynamics, Helmholtz Free Energy, Fokker-Planck Equation, Neural ODE, Mean-Field Limit}\\
 \textit{\textbf{Mathematics Subject Classification (2020)}:} Id1, Id2, Id3, Id4, Id5
 
 \section*{Acknowledgements}
-The authors received no specific funding for this work. They declare no conflicts of interest. No data was generated or analyzed in this work. Ethics approval was not required for this research as it involves purely mathematical proofs with no human participants, animal subjects, or experimental data.
+The authors received no specific funding for this work. They declare no conflicts of interest.
 
 
 \section*{Style Guide}
 
-Paar Makros falls man was in eigener Farbe markieren will:
+Paar Makros falls man was in eigener Farbe markieren will (was ja aber bei nur zwei Collaborators nicht so wichtig ist):
 
-\mk{Dieser Text kommt von Marv}. \lb{Dieser Text kommt von Lukas}. \mks{Dieser Satz war falsch}. \mktd{Das sollte ich nochmal genauer nachschauen.} \lbtdd{Das solltest du nochmal nachschauen.} Diese Aussage hab ich geprüft. \mkchecked
+\mk{Dieser Text kommt von Marv.}
+\lb{Dieser Text kommt von Lukas.}
+\mks{Dieser Satz war falsch.}
+\mktd{Das sollte ich nochmal genauer nachschauen.}
+\mktdd{Und das auch.}
+\lbtd{Das solltest du nochmal genauer nachschauen.}
+\lbtdd{Und das hier ooch.}
+Diese Aussage hab ich geprüft. \mkchecked \\
+Nach Work Session oder einfach generell für Version management oben links Menu $>$ Github $>$ Push Changes. \\
+
+\subsection{Notation}
+In der Präambel sind einige Makros für Mathe, neue einfach dazuhacken. 
+\begin{equation}
+\label{eq:itoiso}
+    \Eb{(\int_0^TX_tdW_t)^2} = \Eb{\int_0^TX_t^2dt}
+\end{equation}
+
+Hier ist ein Hilfsresultat:
+
+\begin{lemma}[Quelle: Gerolsteiner et al.] \label{lem:lsemax}
+     It is well-known that for arbitrary $x_1,\ldots,x_n$ it holds that
+     \begin{equation}
+         \max\{x_1,\ldots,x_n\}\leq \texttt{LogSumExp}\{x_1,\ldots,x_n\}\leq \max\{x_1,\ldots,x_n\}+\log n
+     \end{equation}
+\end{lemma}
+
+Hier ist ne Quellenangabe \cite[Thm. 69b]{sinkformers}.
+
+
+Tipps von meinem Supervisor (besonders der Styleguide im letzten Stichpunkt ist gut, auch für wie man an nem Mathe Paper arbeitet):
+
+  \begin{enumerate}
+  \item Avoid using \texttt{overset} for equalities and inequalities, generally it's considered better style to explain this in the text.
+  \item For norms use ``$\backslash |$'' and not ``$||$'' (or better, define a macro \texttt{$\backslash$norm}, see texfile).
+  \item Don't use ``\texttt{$\backslash\backslash$}'' in the main text, if you want a new paragraph just do a blank line between the paragraphs. Otherwise you're mixing two styles for new paragraphs. In general, don't override the latex way of handling it unless you have very good reasons for it.    
+  \item ``By Equation \eqref{eq:itoiso}'' is redundant, and
+    ``By \ref{eq:itoiso}'' is unclear, because it could
+    also refer to a section, theorem etc. Always use ``By
+    \eqref{eq:itoiso}'', unless the formula occurs at the
+    beginning of the sentence, then you should write ``Equation
+    \eqref{eq:itoiso} gives'' rather than
+    ``\eqref{eq:itoiso} gives'' to start the sentence with
+    a word.
+  \item Don't use big brackets for inline formulas (i.e.\ formulas in the main text). That is, don't write $\left[\int_0^tf(t) dt\right]$ but instead $[\int_0^tf(t) dt]$, which looks better and doesn't interrupt the flow as much. Even for displayed equations, if the symbols are not too big it can sometimes look better without the \texttt{left} and \texttt{right}; unless you have long equations with multiple brackets, then you \emph{should} make them bigger to improve readability.
+  \item Don't write
+    ``\texttt{$\backslash$underset$\{$...$\}\{\backslash$sup$\}$}'',
+    but instead ``\texttt{$\backslash$sup$\_\{...\}$}''. Same for lim, int
+    etc. For displayed equations it will automatically place ``...''
+    under the sup, for inline equations it will (correctly) \emph{not}
+    do so, to avoid the formulas getting too big.
+  \item ``By Lemma \ref{lem:lsemax} it holds...'' but
+    ``We will use the following two lemmas to ...'', i.e.\ unless referring to a
+    specific lemma, the word lemma is just a common noun and not
+    capitalized (same for theorem, etc.).
+  \item Typeset ``$\$a\$,~\$b>0\$$'' instead of ``$\$a,b>0\$$''.
+  \item If the equation is in one line use \texttt{equation} and not
+    \texttt{align}. They are not equivalent and \texttt{align} uses
+    more white space. For example:
+    equation:
+     \begin{equation*}
+  1+2+3+4+5+6+7+8+9+10 = 1+2+3+4+5+6+7+8+9+10
+ \end{equation*}
+ align:
+ \begin{align*}
+  1+2+3+4+5+6+7+8+9+10 = 1+2+3+4+5+6+7+8+9+10   
+ \end{align*}
+\item When introducing a macro, such as \texttt{$\backslash$tjj} (or
+  \texttt{$\backslash$L}), it's important to \emph{always} use
+  it. Otherwise, if you change it you'll end up with different
+  notation (such as $\theta_t^j$ instead of $\tjj_t$) in certain
+  places.
+\item Periods that are not end of sentences need to be escaped (with
+  a backslash).
+\item Don't use \texttt{$\backslash$iffalse} to remove old text. Just
+  comment it out, so that it's clear this is not part of the rendered
+  document. Otherwise it's easy to accidentally work on the wrong part
+  of the texfile.
+\item When recalling a theorem from another paper, use the optional
+  argument of the theorem environment to cite the source (see Lemma \ref{lem:lsemax}).
+\item Write short and understandable sentences. You already do this most of the
+  times, but sometimes there were very long winded arguments over multiple
+  formulas in the proofs, which is hard to follow and should be avoided.
+  Also see \url{https://www.mit.edu/~jnt/Papers/R-20-write-v5.pdf} which
+  I think has some pretty good writing tips in general.
+\end{enumerate}
+
+\section*{Zielsetzung}
+Unser Ziel ist die Beantwortung folgender \textbf{Research Question}: \\ \textbf{Können wir eine ODE mit guten Eigenschaften finden, die die Entwicklung der Tokenverteilung über den Forwardpass eines gegebenen LLMs beschreibt?} \\
+Dabei sind die Eigenschaften, die wir fordern, folgende:
+\begin{enumerate}
+    \item Sie sollte well-studied sein und eine weitere Analyse des Transformers aus der Perspektive verschiedener mathematischer und physikalischer Felder erlauben, hauptsächlich jeweils \textbf{Optimal Transport} und \textbf{Thermodynamik}.
+    \item Sie sollte ``einfach'' sein hinsichtlich ihrer mathematischen Untersuchung und numerischen Simulation.
+    \item Sie sollte Parameter haben, die wir als Funktionen der Gewichte des Transformers wählen können.
+    \item Sie sollte Vorhersagen für die zeitliche Entwicklung verschiedener Kenngrößen der Tokenverteilung, insbesondere thermodynamischer Makrozustände wie Entropie und Energie, machen. Der Vergleich ihrer Vorhersagen für deren Verlauf mit empirischen Resultaten entscheidet, wie passend die gewählte parametrisierte Gleichung als Abbild des Transformers ist.
+    \item Sie sollte somit zusammenfassend ein gutes theoretisches Modell für die makroskopische Dynamik von Transformern sein.
+\end{enumerate}
+
+\mk{Mein Vorschlag ist, als erstes eine Fokker-Planck zu untersuchen, die Helmholtz Free Energy minimiert. Eine Alternative bzw. Spezialfall (?) wäre eine Smoluchowski Diffusion Equation und Anpassung an Langevin Dynamics.}
+
+\preliminary{
+
+\section{Sinkformers}
+
+Sinkformers \cite{sinkformers} make transformers accessible to a continuous optimal transport approach by treating them as a NODE and making attention doubly stochastic. Transformers can be seen as a NODE \cite{node} since it contains \textbf{residual connections}, with layers updating what is called the \textbf{residual stream} $x_l\in\mathbb R^{n\times d}$, where $l\in[[L]]$ indexes model depth in \textbf{discrete time}, with updates taking the form
+\begin{equation}
+    x_{l+1} &= x_l + f_l(x_l),
+\end{equation}
+which corresponds to an \textbf{explicit Euler} discretisation of an ordinary differential equation (ODE), such that one can interpret layers $f_l$ as an evolving \textbf{velocity field} continuously steering the tokens via
+\begin{equation}
+ \label{eq:ode}
+    \partial_t x_t &= f_t(x_t),
+\end{equation}
+where one reparameterises depth with a \textbf{continuous time} index $t\in[0,T]$. Equivalently, the tokens now satisfy a \textbf{continuity equation} given by the particular velocity field,
+\begin{equation}
+\label{eq:ce}
+    \partial_t \rho_t + \nabla\cdot(\rho_tf_t) &= 0,
+\end{equation}
+where $\rho_t$ represents the distribution of tokens in latent space.
+\\
+The authors ignore time dependence of weights, the multilayer perceptrons (MLPs), impose the symmetry assumption  $W_K^\top W_Q=W_Q^\top W_K=-W_V$, and further require the weight matrices to be doubly stochastic, thereby obtaining a token flow that is only governed by a fixed velocity field derived from the attention interaction. The requirement of double-stochasticity of the attention matrix is enforced by running \textbf{Sinkhorn's Algorithm} on it, and, as the authors show, this constraint corresponds well empirically with trained Transformers in various domains \cite[Fig. 2]{sinkformers}. \\
+One particularly interesting velocity field $f=f_t$ in Eqns. \ref{eq:ode} and \ref{eq:ce} derived by the authors \cite[Thm. 1]{sinkformers} using the above simplifications, the mean field assumption $n\to\infty$ and a certain further limit, is $f=-\frac{\nabla\rho}{\rho}$, leading to the \textbf{heat equation}
+\begin{equation}
+    \label{eq:heat}
+    \partial_t\rho &= \Delta\rho.
+\end{equation}
+This is a WGF on the Shannon Entropy $\mathcal H[\rho_t]:=-\int\rho\log\rho dx$. To see this claim, we introduce the term Wasserstein Gradient Flow formally, first. We will first need the notion of a \textbf{First Variation}.
+
+\begin{definition} \textbf{First Variation (FV)}: Let $\mathcal F$ be a function on $\PM(\R^D)$. We say that $\mathcal F$ \textbf{admits a First Variation at $\mu\in\PM(\R^D)$, called $\frac{\delta\mathcal F}{\delta\mu}(\mu)$} if for every pertubation $\rho\in\PM(\R^D)$ it holds that
+\begin{equation}
+    \label{eq:fv}
+    \frac{d}{d\epsilon}\mathcal F(\mu+\epsilon\rho)_{|_{\epsilon=0}}&=\int \frac{\delta\mathcal F}{\delta\mu} d\rho.
+\end{equation}
+    
+\end{definition}
+
+\begin{definition} \textbf{Wasserstein Gradient and Wasserstein Gradient Flow (WGF)}: 
+    The \textbf{Wasserstein Gradient of $\mathcal F$ at $\mu$} is given by $\nabla_W\mathcal F(\mu):=\nabla(\frac{\delta\mathcal F}{\delta\mu}(\mu))$. We say that $\rho\in C([0,T];\R^D)$ is a \textbf{Wasserstein Gradient Flow on $\mathcal F$} if $\rho$ evolves in time according to the ODE
+    \begin{equation}
+        \label{eq:wgf}
+        \partial_t\rho &= -\nabla_W\mathcal F(\rho_t) = -\nabla\cdot(\rho\nabla\frac{\delta\mathcal F}{\delta\rho}(\rho))
+    \end{equation}
+\end{definition}
+\mktd{Need to establish consistent notation for measures living on the space $\R^D$ vs. $C([0,T];\R^D)$, and e.g. not call them both $\mu$. Maybe use boldface for the latter?}
+
+After we now have the necessary definitions, here comes a preparatory lemma, showing what the first variation of shannon entropy is.
+\begin{lemma} \label{lem:fvent} We have, for any $\mu$, $\frac{\delta\mathcal H}{\delta \mu}(\mu)=-(1+\log\rho)$. 
+\end{lemma}
+\begin{proof}
+    Let a perturbation of $\mu$ in the direction of $\sigma$ be $\mu_\epsilon:=\mu+\epsilon\sigma$. Then 
+    \begin{equation}
+        \mathcal H[\mu_\epsilon]&= \int(\mu+\epsilon\sigma)\log(\mu+\epsilon) dx.
+    \end{equation}
+    Differentiate wrt. $\epsilon$ to get 
+    \begin{align}
+        \frac{d}{d\epsilon}\mathcal H(\mu+\epsilon\sigma) &= -\int\left[\sigma\log(\mu+\epsilon\sigma)+\frac{(\mu+\epsilon\sigma)\sigma}{\mu+\epsilon\sigma)}\right]dx \\
+        &= -\int\sigma\log(\mu+\epsilon\sigma)dx - \int\sigma dx.
+    \end{align}
+    Setting $\epsilon=0$ we get
+    \begin{align}
+        \frac{d}{d\epsilon}\mathcal H(\mu+\epsilon\sigma)_{|_{\epsilon=0}} &= -(\int\sigma \log\rho dx + \int \sigma dx)\\
+        &= - \int \sigma \log\rho + \sigma dx.
+    \end{align}
+    Comparing with the definition of the First variation, we obtain the claim. 
+\end{proof}
+
+\begin{theorem} The Heat Equation is a WGF on $\mathcal H$.
+\end{theorem}
+\begin{proof}
+    Using Lemma \ref{lem:fvent}, we get
+    \begin{align}
+        \partial_t\rho &= \Delta \rho = \nabla\cdot(\nabla\rho) \\
+        &= \nabla\cdot (\rho\frac{\nabla\rho}{\rho}) \\
+        &= \nabla\cdot (\rho\nabla\log\rho) \\
+        &= \nabla\cdot (\rho\nabla(1+\log\rho))\\
+        &= -\nabla\cdot (\rho\nabla\frac{\delta\mathcal H}{\delta\rho}(\rho))
+    \end{align}
+\end{proof}
+
+
+\mktd{\cite{sinkformers} already show a WGF on HFE for doubly stochastic attention ... \cite[Prop. 2]{sinkformers} shows that $k^\infty$ leads to a WGF on 
+\begin{equation}
+    \label{eq:freeenergyinfty}
+    \mathcal F^\infty(\mu) &:= -\frac12\int k^\infty \log(\frac{k^\infty}{k^0})d(\mu\otimes\mu).
+\end{equation}
+This is Helmholtz Free Energy: Take any unnormalised density of the form $\Tilde{\pi}=\exp(-\beta U(x))$, with $\beta=1/T$.  Let $Z:=\int\Tilde\pi dx$ and $\pi:=\Tilde\pi/Z$. For any normalised density $q$, 
+\begin{align}
+    KL(q||\pi) &= \int q \log\frac{q}{\pi}dx = \int q\log \frac{q}{\Tilde\pi}dx + \log Z. 
+\end{align}
+We can view the first summand in the last expression as the \textbf{Free Energy} if we multiply it by $T$:
+\begin{align}
+    \mathcal F[q] &:= T\int q \log \frac{q}{\Tilde \pi}dx \\
+    &= T(\int q \log q dx - \int q \log \Tilde \pi  dx) \\
+    &= T(\int q \log q dx + \int q(x) \beta U(x) dx) \\
+    &= T\beta\mathbb E_q[U(x)] - (-T\int q\log qdx) \\
+    &= \mathbb E_q[U(x)] - T\mathcal H[q].
+\end{align}
+This is not novel and needs citations. I didnt notice before that the Sinkformers paper already basically shows this free energy minimisation. This is a different route than I wanted to go, I wanted to start from their Heat Equation and add the MLP to obtain an energy $U$, but the above shows that you can already see the sinkformer doing free energy minimisation. In this case the energy $U$ is just the token interactions in the attention matrix, i.e. $U(x,x')=(W_Qx)^\top W_Kx'$. Here, $U$ has two arguments, because the measures appearing in Eq. \ref{eq:freeenergyinfty} all live on the product space $\R^D\times\R^D$.
+}
+\lbtd{Do we know for sure that the definition of HFE holds here? I will take care of verifying that.
+\lbchecked}
+
+
+
+\section{The Helmholtz Perspective}
+
+Our aim is to construct a model that leads to a WGF not on the heat equation, but on HFE, with identifiable potential and diffusion terms. The new model is required to be theoretically rigorous and empirically close in a certain (?) sense to ordinary transformers. 
+
+We aim to close the gap by 
+\begin{enumerate}
+    \item incorporating the MLPs,
+    \item removing symmetry assumptions on $W_Q,W_K,W_V$, 
+    \item letting the velocity field(s) be time dependent, that is letting parameters change from layer to layer,
+    \item possibly treating the effect of the causal mask using $G$-causal Wasserstein distance \cite{causalot},
+    \item possibly modelling $\rho_t$ as an element of $\mathcal P(S^{d-1})$ instead of $\mathcal P(\mathbb R^d)$, by modelling layer normalisations as projections onto the hypersphere.
+\end{enumerate}
+Regarding the last point: As, for example, \cite{perspective} argue, the layernorms constrain $\rho_t$ to evolve on a learned ellipsoid which is typically close to the hypersphere. We investigate which Manifold is better for our analysis, $M=\mathbb R^d$ or $M=S^{d-1}$, the latter leading to a differential geometry lens which more closely resembles the actual geometry at play, but also much more involved computations - for example, the diffusion is enforced by the \textbf{Laplace-Beltrami Operator} in this case. \cite{ngpt} notably provides empirical evidence that evolving exclusively on the hypersphere leads to drastic performance increases. \\
+
+We start out with the following discrete time \textbf{hybrid ODE} framework:
+\begin{align} \label{eq:discretetime}
+    \Tilde{h_l} &= h_l + \epsilon_A F^A_l(h_l) \\
+    \hat{h_l} &= \mathcal N(\Tilde{h_l}) \\
+    \Tilde{h_l}' &= \hat{h_l} + \epsilon_M F^M_l(\hat{h_l}) \\
+    h_{l+1} &= \mathcal N(\Tilde{h_l}').
+    \label{eq:disctimelast}
+\end{align}
+Here, $F^A_l$ and $F^M_l$ describe the action of the attention and the MLP in one Transformer block, respectively, and are defined for $i\in[[n]]$ as follows:
+\begin{align}
+    F^M_l(x_i) &:= W^O_l\sigma(W^I_lx_i) \\
+    F^A_l(x_i) &:= \sum_{j=1}^nK^\infty_{i,j}W_Vx_j,
+\end{align}
+where $K^\infty$ is constructed as in \cite{sinkformers}. 
+Note that we do not model the residual around this Transformer Block, and do not yet account for multihead attention, either.\\
+
+The main effort of our first paper consists in rigorously getting from this discrete time scheme, in the continous time limit, to an SDE of the form
+
+\begin{equation}
+    \label{eq:smoluchowski}
+    dx_t = -\nabla_MU_t(x_t)dt + \sqrt{2\nu_t}PdW_t,
+\end{equation}
+where $P$ projects onto the sphere, $U_t:M\to\mathbb R$ is called \textbf{potential}, and $\nu_t$ is the \textbf{diffusion coefficient}.
+If one applies Itô's Formula to Eq. \ref{eq:smoluchowski}, one gets the following \textbf{Fokker-Planck Equation (FPE)} in the \textbf{Mean-Field Limit}:
+\begin{equation}
+    \label{eq:fpe}
+    \partial_t\rho_t  = \nabla_M\cdot(\rho_t\nabla_MU_t) + \nu_t\Delta_M\rho_t.
+\end{equation}
+This FPE is the steepest descent in ($\mathcal P_2(M),W_2)$ - that is, the WGF - on the following functional $\mathcal F:\mathcal P_2(M)\to\mathbb R$:
+\begin{align}
+    \label{eq:hfe}
+    \mathcal F[\rho_t] &:= \int_MU_t\rho_t + \nu_t \mathcal H[\rho_t]; \\
+    \mathcal H[\rho_t] &:= -\int_M\log\rho_t d\rho_t,
+\end{align}
+the first functional being the \textbf{Helmholtz Free Energy (HFE)} and the second being the \textbf{Shannon entropy} of $\rho_t$.\\
+Before we sketch our path from Equations \ref{eq:discretetime}-\ref{eq:disctimelast} to Eq. \ref{eq:smoluchowski}, we further motivate this goal; see also Sec. \ref{sec:furtherinvest}. \\
+The HFE is central not just in thermodynamics, but particularly optimal transport \cite{villani}, with Eq. \ref{eq:fpe} being the limit of the \textbf{Jordan-Kinderlehrer-Otto (JKO) Scheme} for discretisation of arbitrary measure flows \cite{jko}.
+This makes very general optimal transport analyses applicable to the transformer. In particular, these equations are well-studied in the differential geometric setting also, with for example \textbf{Bakry-Emery} Theory \cite{bakryemery} providing sufficient conditions for contractivity based on the magnitude of $\nu_t, \|U_t\|$ and $Ric\;M$.
+
+\subsection{From discrete time evolution to SDE}
+
+\subsubsection{Identifying the Potential $U_t$}
+\label{sec:potential}
+
+Using \textbf{Helmholtz Decomposition}, we may write a velocity field as 
+\begin{equation}
+ f_t(x) &= -\nabla U_t(x)+R_t(x), \\
+ \nabla\cdot R_t(x) &= 0,
+\end{equation}
+with $U_t\in C^2(M,\mathbb R)$. It is straightforward to see that the \textbf{solenoidal} component $R_t$ does not affect the entropy (cf. Eq. \ref{eq:entropychange}), and thus we may isolate and ignore it. \\
+We split the potential into parts resulting from the attention and MLP, respectively, as
+\begin{align}
+    U_t &= U^{ATTN}_t + U^{MLP}_t.
+\end{align}
+
+For the MLP part, we may make the assumption that the rows of $W^I_t$ are nearly orthogonal (this can be seen through \textbf{compressed sensing} arguments and contributes to the phenomenon known as \textbf{superposition} in the interpretability literature (TODO explain/argue !!). Therefore, the \textbf{symmetric product}
+\begin{align}
+    \label{eq:sp}
+    S_t &:= \frac12\big(W^O_tW^I_t+(W^O_tW^I_t)^\top\big)
+\end{align}
+should capture most of the \textbf{Frobenius Energy} of $W^OW^I$. This motivates the choice
+\begin{align}
+    \label{eq:utmlp}
+    U^{MLP}_t(x) &:= \sum_{j=1}^n\frac12 a_{t,j}(\max\{0,v_{t,j}\cdot x_j\}^2),
+\end{align}
+where $v_{t,j}$ are the rows of $W^I$ TODO
+
+
+
+
+
+\subsubsection{Identifying the Diffusion $\nu_t$}
+\label{sec:diffusion}
+We estimate the covariance $\Sigma_t$ of $F^A_t$ (TODO explain/derive/intuit!) using a central limit theorem to be
+\begin{equation}
+    \label{eq:cov}
+    \Sigma_t &= \frac12 W_VW_V^\top \times \mathbb E_{i\sim\rho_t}[\mathbb Var_{j\sim K^1_{i,\ldots}}(h_j-h_i)]
+\end{equation}
+
+
+
+\subsection{Potential Further Investigations}
+\label{sec:furtherinvest}
+
+The most central quantity to track to evaluate the fit between the theoretical model and an empirical transformer is $\mathcal H[\rho_t]$. We estimate the empirical entropy using either the Kozachenko-Leonenko nearest-neighbor based entropy estimator, or the framework of \cite{entropylens}. The theoretical entropy, meanwhile, is tracked via its time derivative, which is
+\begin{align}\label{eq:entropychange}
+    \partial_t \mathcal H[\rho_t] &=-\int_M\|\nabla_MU_t\|^2d\rho_t-\nu_t\mathcal I[\rho_t],\\
+    \text{where\;}\mathcal I[\rho_t] &:=\int_M\|\nabla_M\log\rho_t\|^2d\rho_t\\
+\end{align}
+is the \textbf{Fisher Information} of $\rho_t$.\\
+Curvature Maps \\
+Hopf Bifurcations \\
+
+}
+
 
 
 
@@ -198,20 +514,73 @@ Paar Makros falls man was in eigener Farbe markieren will:
 \section{Introduction}
 
 \section{Related Work}
+\label{sec:related}
 
-\section{Methods}
+\section{Mathematical Analysis}
+\label{sec:math}
+
+\subsection{Notation}
+\label{sec:notation}
+
+
+\section{Experiments}
+\label{sec:experiments}
 
 \section{Results}
+\label{sec:results}
 
-
+\section{Discussion}
+\label{sec:discussion}
 
 
 \bibliographystyle{plain}
 \bibliography{bibliography.bib}
 
+\clearpage
 \appendix
 
+\lb{
+\section{Thermodynamics [to be deleated later, just for us]}
+Thermodynamics and statistical mechanics deal with the macroscopic behavior of systems composed of many interacting components, providing a framework to connect microscopic dynamics to emergent collective phenomena. When applying these concepts to transformer architectures, we must first identify the appropriate statistical ensemble and its associated constraints. Three typical ensembles are the following one
 
+We have the following options:
 
+\begin{itemize}
+    \item \textbf{Microcanonical ensemble (NVE):} Fixed number of particles $N$, volume $V$, and total energy $E$. Appropriate for isolated systems with no exchange with environment.
+    
+    \item \textbf{Canonical ensemble (NVT):} Fixed $N$, $V$, and temperature $T$. Energy fluctuates through thermal contact with a heat bath. Most suitable when system size and temperature are controlled.
+    
+    \item \textbf{Grand canonical ensemble ($\mu$VT):} Fixed chemical potential $\mu$, $V$, and $T$. Both energy and particle number fluctuate. Used when particles can be exchanged with a reservoir.
+    
+    \item \textbf{Isothermal-isobaric ensemble (NPT):} Fixed $N$, pressure $P$, and $T$. Volume and energy fluctuate. Relevant for systems at constant pressure.
+\end{itemize}
+
+Each ensemble corresponds to a different thermodynamic potential that is minimized at equilibrium:
+
+\begin{itemize}
+    \item \textbf{Microcanonical:} Entropy $S(E,V,N) = k_B \ln \Omega(E,V,N)$, where $\Omega$ is the number of microstates.
+    
+    \item \textbf{Canonical:} Helmholtz free energy $F(T,V,N) = U - TS = -k_B T \ln Z$, where $Z$ is the partition function.
+    
+    \item \textbf{Grand canonical:} Grand potential $\Omega(T,V,\mu) = U - TS - \mu N = -k_B T \ln \Xi$, where $\Xi$ is the grand partition function.
+    
+    \item \textbf{Isothermal-isobaric:} Gibbs free energy $G(T,P,N) = U - TS + PV = -k_B T \ln \Delta$.
+\end{itemize}
+
+These potentials determine the probability distribution according to:
+
+\begin{itemize}
+    \item \textbf{Microcanonical:} $P(\text{microstate}) = \frac{1}{\Omega(E,V,N)}$ for allowed microstates, 0 otherwise.
+    
+    \item \textbf{Canonical:} $P(\text{microstate with energy } E_i) = \frac{1}{Z} e^{-\beta E_i}$, where $\beta = 1/k_B T$.
+    
+    \item \textbf{Grand canonical:} $P(\text{microstate with } E_i, N_i) = \frac{1}{\Xi} e^{-\beta(E_i - \mu N_i)}$.
+    
+    \item \textbf{Isothermal-isobaric:} $P(\text{microstate with } E_i, V_i) = \frac{1}{\Delta} e^{-\beta(E_i + PV_i)}$.
+\end{itemize}
+\\
+Now, for what are we setting up this framework up in the first place? I.e., what is \textit{the system}?\\
+The system is the probability measure $\mu$ (token embeddings in feature space), with the degrees of freedom corresponding to the pair coupling $\gamma$ on $(x,x^\prime)$. We have an external bath implicitly defined through the raw Gibbs kernel $k^0 = \exp(c)$. Finally, due to Sinkhorn, the total mass is fixed to 1. This justifies using the canonical ensemble with the Helmholtz free energy.\lbchecked
+}
 
 \end{document}
